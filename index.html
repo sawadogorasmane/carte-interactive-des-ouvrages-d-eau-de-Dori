@@ -305,101 +305,84 @@
         }
     </style>
     <title>Carte interactive des ouvrages d'eau potable de Dori</title>
-	<!-- Message pour les petits écrans -->
-	<div id="desktop-message">
-	<div class="desktop-message-box">
-	<div class="desktop-icon">💻</div>
-	
-	<h3>Affichage recommandé sur ordinateur</h3>
-	<p>
-	Cette carte interactive est mieux présentée sur un ordinateur
-	afin de profiter pleinement de ses fonctionnalités et de sa
-	lisibilité.
-	</p>
-	
-	<button onclick="document.getElementById('desktop-message').style.display='none'">
-	Continuer sur cet appareil
-	</button>
-	</div>
-	</div>
-	
-	<style>
-	/* Message caché par défaut */
-	#desktop-message {
-	display: none;
-	}
-	
-	/* Affichage sur téléphone et petites tablettes */
-	@media screen and (max-width: 768px) {
-	
-	#desktop-message {
-	display: flex;
-    position: fixed;
-    z-index: 99999;
-    top: 0;
-    left: 0;
-    width: 100%;
-    height: 100%;
-    background: rgba(0, 0, 0, 0.65);
-	align-items: center;
-	justify-content: center;
-	padding: 20px;
-    box-sizing: border-box;
-	}
-	
-	.desktop-message-box {
-	background: white;
-    width: 100%;
-    max-width: 420px;
+    <style>
+        /* Message « ouvrir sur ordinateur » : bandeau discret en bas, petits écrans seulement */
+        #desktop-message {
+            display: none;
+            position: fixed;
+            left: 12px;
+            right: 12px;
+            bottom: 12px;
+            z-index: 2000;
+            align-items: center;
+            gap: 12px;
+            padding: 12px 14px;
+            border-radius: 10px;
+            background: #fff;
+            border-left: 5px solid #2c7be5;
+            box-shadow: 0 6px 24px rgba(0,0,0,0.35);
+            font-size: 13px;
+            line-height: 1.4;
+            color: #333;
+        }
+        #desktop-message.show { display: flex; }
+        #desktop-message .desktop-icon { font-size: 24px; flex: none; }
+        #desktop-message .desktop-text { flex: 1; }
+        #desktop-message strong { display: block; color: #222; }
+        #desktop-message button {
+            flex: none;
+            border: 0;
+            border-radius: 7px;
+            padding: 8px 12px;
+            background: #2c7be5;
+            color: #fff;
+            font: inherit;
+            font-weight: 600;
+            cursor: pointer;
+        }
+        #desktop-message button:hover { background: #1a68d1; }
 
-    padding: 30px 25px;
-    border-radius: 15px;
-
-    text-align: center;
-
-    box-shadow: 0 10px 35px rgba(0,0,0,0.3);
-	}
-
-    .desktop-icon {
-    font-size: 50px;
-    margin-bottom: 10px;
-    }
-
-    .desktop-message-box h3 {
-    margin: 10px 0 12px;
-    font-size: 21px;
-    color: #222;
-    }
-
-    .desktop-message-box p {
-    margin: 0 0 22px;
-    line-height: 1.5;
-    font-size: 15px;
-    color: #555;
-    }
-
-    .desktop-message-box button {
-    border: none;
-    background: #2c7be5;
-    color: white;
-
-    padding: 11px 20px;
-    border-radius: 8px;
-
-    font-size: 14px;
-    cursor: pointer;
-    }
-
-    .desktop-message-box button:hover {
-    background: #1a68d1;
-    }
-}
-</style>
+        /* Recherche de localité */
+        #map-title .search { position: relative; margin-top: 8px; max-width: 340px; }
+        #map-title .search i { position: absolute; left: 10px; top: 50%; transform: translateY(-50%); color: #888; font-size: 12px; pointer-events: none; }
+        #map-title .search input {
+            width: 100%; box-sizing: border-box; padding: 6px 10px 6px 30px;
+            border: 1px solid #ccc; border-radius: 6px; font: inherit; font-size: 13px; font-weight: 400; color: #222;
+        }
+        #map-title .search input:focus { outline: 0; border-color: #2c7be5; box-shadow: 0 0 0 2px rgba(44,123,229,0.25); }
+        #results {
+            display: none; position: absolute; top: 100%; left: 0; right: 0; z-index: 1300;
+            margin: 4px 0 0; padding: 4px; list-style: none; max-height: 45vh; overflow: auto;
+            background: #fff; border-radius: 6px; box-shadow: 0 6px 20px rgba(0,0,0,0.28);
+            font-size: 13px; font-weight: 400; color: #222;
+        }
+        #results li { display: flex; justify-content: space-between; gap: 10px; padding: 6px 9px; border-radius: 5px; cursor: pointer; }
+        #results li[aria-selected=true], #results li:hover { background: #e3edfb; }
+        #results small, #results .none { color: #777; }
+        .search-ring { animation: searchPulse 1s ease-in-out infinite alternate; }
+        @keyframes searchPulse { from { stroke-opacity: 1; } to { stroke-opacity: 0.2; } }
+        @media (prefers-reduced-motion: reduce) { .search-ring { animation: none; } }
+    </style>
 </head>
 <body>
+    <!-- Message pour les petits écrans -->
+    <div id="desktop-message" role="dialog" aria-live="polite" aria-label="Recommandation d'affichage">
+        <div class="desktop-icon" aria-hidden="true">💻</div>
+        <div class="desktop-text">
+            <strong>Affichage recommandé sur ordinateur</strong>
+            Cette carte est plus lisible sur un ordinateur.
+        </div>
+        <button type="button" id="desktop-message-close">Compris</button>
+    </div>
     <div id="map-title">
-        Carte interactive des ouvrages d'eau potable de la commune Dori
+        Carte interactive des ouvrages d'eau potable de la commune de Dori
         <span class="subtitle">Localisation, typologie et état des ouvrages</span>
+        <div class="search" role="search">
+            <i class="fas fa-search" aria-hidden="true"></i>
+            <input id="q" type="search" placeholder="Rechercher une localité ou un village" autocomplete="off"
+                   role="combobox" aria-expanded="false" aria-controls="results" aria-label="Rechercher une localité ou un village">
+            <ul id="results" role="listbox"></ul>
+        </div>
     </div>
 
     <div id="north-arrow" title="Orientation" aria-hidden="true">
@@ -541,17 +524,21 @@
             maxNativeZoom: 19
         });
 
-    //var basemap_osm = L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
-        //attribution: '&copy; contributeurs <a href="https://www.openstreetmap.org/copyright" target="_blank" //rel="noopener">OpenStreetMap</a>',
-        //maxZoom: 22,
-       // maxNativeZoom: 19
-    //});
-
-    var basemap_google = L.tileLayer('https://mt1.google.com/vt/lyrs=s&x={x}&y={y}&z={z}', {
-        attribution: 'Imagerie satellite Google',
+    var basemap_osm = L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+        attribution: '&copy; contributeurs <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>',
         maxZoom: 22,
-        maxNativeZoom: 20
+        maxNativeZoom: 19
     });
+
+    // Fond clair Esri (gris clair + noms de lieux), gratuit et sans clé d'accès
+    var basemap_clair = L.layerGroup([
+        L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Light_Gray_Base/MapServer/tile/{z}/{y}/{x}', {
+            attribution: 'Fond &copy; Esri', maxZoom: 22, maxNativeZoom: 16
+        }),
+        L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Light_Gray_Reference/MapServer/tile/{z}/{y}/{x}', {
+            maxZoom: 22, maxNativeZoom: 16
+        })
+    ]);
 
     map.addLayer(basemap_esri);
 
@@ -617,9 +604,9 @@
         ['NOM_COMMUN', 'Commune'],
         ['Nom_du_vil', 'Village / localité'],
         ['LIBELLE__1', "Type de point d'eau"],
-        ['LIBELLE_TY', 'Type (LIBELLE_TY)'],
-        ['LIBELLE_ST', 'Statut (LIBELLE_ST)'],
-        ['LIBELLE__2', 'Détail (LIBELLE__2)'],
+        ['LIBELLE_TY', 'Type de pompe'],
+        ['LIBELLE_ST', 'Statut'],
+        ['LIBELLE__2', 'Usage'],
         ['AnExecPEM',  "Année d'exécution"],
         ['NOM_PROJET', 'Projet']
     ];
@@ -711,8 +698,8 @@
     // =====================================================
     var baseTree = [
         { label: 'Satellite (Esri)', layer: basemap_esri },
-        //{ label: 'OpenStreetMap', layer: basemap_osm },
-        { label: 'Satellite (Google)', layer: basemap_google }
+        { label: 'Fond clair (Esri)', layer: basemap_clair },
+        { label: 'OpenStreetMap', layer: basemap_osm }
     ];
 
     var overlaysTree = [
@@ -810,6 +797,96 @@
     map.on('zoomend layeradd layerremove', relayoutLabels);
 
     // =====================================================
+    // Recherche : localités et villages des ouvrages
+    // =====================================================
+    function norm(s) { return String(s).normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().trim(); }
+
+    var searchIndex = [];
+    var dejaIndexe = {};
+    layer_localites_2.eachLayer(function (l) {
+        var n = l.feature.properties['NOM'];
+        if (isEmpty(n)) { return; }
+        dejaIndexe[norm(n)] = true;
+        searchIndex.push({ name: String(n), sub: 'Localité', key: norm(n), ll: l.getLatLng() });
+    });
+    // Villages cités dans les ouvrages (regroupés) qui ne figurent pas déjà parmi les localités
+    var villages = {};
+    json_Typedepointdeau_3.features.forEach(function (f) {
+        var n = f.properties['Nom_du_vil'];
+        if (isEmpty(n) || !f.geometry) { return; }
+        var k = norm(n);
+        if (!villages[k]) { villages[k] = { name: String(n).trim(), pts: [] }; }
+        var c = f.geometry.coordinates;
+        villages[k].pts.push([c[1], c[0]]);
+    });
+    Object.keys(villages).forEach(function (k) {
+        if (dejaIndexe[k]) { return; }
+        var v = villages[k];
+        var b = L.latLngBounds(v.pts);
+        searchIndex.push({ name: v.name, sub: 'Village · ' + v.pts.length + ' ouvrage' + (v.pts.length > 1 ? 's' : ''), key: k, ll: b.getCenter(), bounds: b });
+    });
+
+    var q = document.getElementById('q'), list = document.getElementById('results');
+    var current = [], sel = -1, ring = null, ringTimer = null;
+    var reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    function closeList() { list.style.display = 'none'; q.setAttribute('aria-expanded', 'false'); }
+    function markSelected() {
+        Array.prototype.forEach.call(list.children, function (li, i) { li.setAttribute('aria-selected', i === sel); });
+    }
+    function render() {
+        var t = norm(q.value);
+        current = []; sel = -1; list.innerHTML = '';
+        if (t.length >= 2) {
+            current = searchIndex.filter(function (e) { return e.key.indexOf(t) > -1; })
+                .sort(function (a, b) { return a.key.indexOf(t) - b.key.indexOf(t) || a.key.localeCompare(b.key); })
+                .slice(0, 8);
+            current.forEach(function (e) {
+                var li = document.createElement('li');
+                li.setAttribute('role', 'option');
+                li.innerHTML = '<span>' + esc(e.name) + '</span><small>' + esc(e.sub) + '</small>';
+                li.addEventListener('mousedown', function (ev) { ev.preventDefault(); go(e); });
+                list.appendChild(li);
+            });
+            if (!current.length) { list.innerHTML = '<li class="none">Aucun résultat</li>'; }
+        }
+        var open = list.children.length > 0;
+        list.style.display = open ? 'block' : 'none';
+        q.setAttribute('aria-expanded', open);
+    }
+    function go(e) {
+        q.value = e.name;
+        closeList();
+        q.blur();
+        if (e.bounds && e.bounds.getNorthEast().distanceTo(e.bounds.getSouthWest()) > 300) {
+            map.fitBounds(e.bounds, { padding: [60, 60], maxZoom: 16, animate: !reduceMotion });
+        } else if (reduceMotion) {
+            map.setView(e.ll, 16);
+        } else {
+            map.flyTo(e.ll, 16, { duration: 1.2 });
+        }
+        if (ring) { map.removeLayer(ring); }
+        clearTimeout(ringTimer);
+        ring = L.circleMarker(e.ll, { radius: 18, color: '#2c7be5', weight: 3, fill: false, className: 'search-ring', interactive: false }).addTo(map);
+        ringTimer = setTimeout(function () { if (ring) { map.removeLayer(ring); ring = null; } }, 6000);
+    }
+    q.addEventListener('input', render);
+    q.addEventListener('focus', render);
+    q.addEventListener('blur', closeList);
+    q.addEventListener('keydown', function (ev) {
+        if (ev.key === 'ArrowDown' || ev.key === 'ArrowUp') {
+            ev.preventDefault();
+            if (!current.length) { return; }
+            sel = (sel + (ev.key === 'ArrowDown' ? 1 : -1) + current.length) % current.length;
+            markSelected();
+        } else if (ev.key === 'Enter' && current.length) {
+            go(current[sel >= 0 ? sel : 0]);
+        } else if (ev.key === 'Escape') {
+            closeList();
+        }
+    });
+
+    // =====================================================
     // Échelle et cadrage initial
     // =====================================================
     L.control.scale({
@@ -820,6 +897,25 @@
     }).addTo(map);
 
     setBounds();
+    </script>
+    <script>
+    // Bandeau « ouvrir sur ordinateur » : affiché sur petit écran, une seule fois par session
+    (function () {
+        var box = document.getElementById('desktop-message');
+        var btn = document.getElementById('desktop-message-close');
+        var KEY = 'desktopMessageDismissed';
+        var closed = false;
+        try { closed = sessionStorage.getItem(KEY) === '1'; } catch (e) {}
+        var small = window.matchMedia('(max-width: 768px)');
+        function update() { box.classList.toggle('show', small.matches && !closed); }
+        btn.addEventListener('click', function () {
+            closed = true;
+            try { sessionStorage.setItem(KEY, '1'); } catch (e) {}
+            update();
+        });
+        if (small.addEventListener) { small.addEventListener('change', update); } else { small.addListener(update); }
+        update();
+    })();
     </script>
 </body>
 </html>

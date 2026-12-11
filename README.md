@@ -16,10 +16,15 @@ En cliquant sur un ouvrage, on affiche sa fiche : village, type de pompe, statut
 
 ## Fonctionnalités
 
-- Choix du fond de carte : imagerie satellite Esri, OpenStreetMap, satellite Google
+- **Recherche** d'une localité ou d'un village, avec zoom automatique sur le lieu trouvé
+- **État des ouvrages** : nombre de fonctionnels, en panne et non renseignés, taux de fonctionnement ; un clic sur une ligne filtre la carte
+- Choix du fond de carte : imagerie satellite Esri (par défaut), fond clair Esri, OpenStreetMap
 - Affichage / masquage des couches avec légende
-- Géolocalisation de l'utilisateur
-- Outil de mesure de distances et de surfaces
+- Géolocalisation de l'utilisateur, outil de mesure de distances et de surfaces, échelle, bouton « emprise complète »
+
+## Sources des données
+
+INOH 2025 et ONEA.
 
 ## Utilisation en local
 
